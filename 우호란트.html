@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="ko">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valorant Style FPS 3D</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Arial', sans-serif;
+      background: #0f1923;
+      color: #fff;
+      cursor: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    #gameContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0f1923;
+    }
+
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .crosshair-line {
+      position: absolute;
+      background: #00ff88;
+      box-shadow: 0 0 6px rgba(0, 255, 136, 0.9);
+    }
+
+    .crosshair-h {
+      width: 16px;
+      height: 3px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .crosshair-v {
+      width: 3px;
+      height: 16px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .crosshair-dot {
+      width: 4px;
+      height: 4px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #00ff88;
+      border-radius: 50%;
+    }
+
+    #stats {
+      position: absolute;
+      top: 30px;
+      left: 45%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+
+    #title {
+      display: none;
+    }
+
+    #score {
+      font-size: 72px;
+      font-weight: bold;
+      color: #00ff88;
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.8), 0 4px 10px rgba(0, 0, 0, 0.8);
+      letter-spacing: 4px;
+    }
+
+    #health {
+      position: absolute;
+      bottom: 40px;
+      left: 40px;
+      background: rgba(15, 25, 35, 0.85);
+      padding: 15px 20px;
+      border-radius: 4px;
+      border-left: 3px solid #ff4655;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .stat-label {
+      color: #8899aa;
+      margin-right: 8px;
+    }
+
+    #healthBar {
+      width: 150px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    #healthFill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff4655 0%, #ff1744 100%);
+      width: 100%;
+      transition: width 0.3s;
+    }
+
+    #ammoCounter {
+      position: absolute;
+      bottom: 40px;
+      right: 40px;
+      font-size: 48px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+      font-family: 'Courier New', monospace;
+    }
+
+    #ammoLabel {
+      font-size: 18px;
+      color: #8899aa;
+      display: block;
+      margin-top: -8px;
+    }
+
+    #stamina {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 25, 35, 0.85);
+      padding: 15px 20px;
+      border-radius: 4px;
+      border-left: 3px solid #00ff88;
+      font-weight: 600;
+      font-size: 16px;
+      min-width: 200px;
+    }
+
+    #staminaBar {
+      width: 200px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    #staminaFill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88 0%, #00dd77 100%);
+      width: 100%;
+      transition: width 0.1s;
+    }
+
+    #instructions {
+      font-size: 18px;
+      color: #ffffff;
+      margin-top: 40px;
+      text-align: center;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 14, 20, 0.95);
+      padding: 50px 80px;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+      border: 3px solid #ff4655;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    #gameOver h2 {
+      font-size: 56px;
+      color: #ff4655;
+      margin: 0 0 20px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    #finalScore {
+      font-size: 28px;
+      margin-bottom: 30px;
+      color: #8899aa;
+    }
+
+    #restartBtn {
+      background: #00ff88;
+      color: #0f1923;
+      border: none;
+      padding: 16px 48px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+      font-family: 'Arial', sans-serif;
+      pointer-events: auto;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    #restartBtn:hover {
+      background: #00dd77;
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(0, 255, 136, 0.4);
+    }
+
+    #hitmarker {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      display: none;
+    }
+
+    .hitmarker-line {
+      position: absolute;
+      background: #fff;
+      width: 12px;
+      height: 3px;
+    }
+
+    .hit-tl {
+      top: 0;
+      left: 0;
+      transform: rotate(-45deg);
+      transform-origin: left center;
+    }
+
+    .hit-tr {
+      top: 0;
+      right: 0;
+      transform: rotate(45deg);
+      transform-origin: right center;
+    }
+
+    .hit-bl {
+      bottom: 0;
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: left center;
+    }
+
+    .hit-br {
+      bottom: 0;
+      right: 0;
+      transform: rotate(-45deg);
+      transform-origin: right center;
+    }
+
+    #introScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff4655 0%, #bd3944 50%, #0f1923 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      pointer-events: auto;
+      cursor: auto;
+    }
+
+    #introScreen.hidden {
+      display: none;
+    }
+
+    #introTitle {
+      font-size: 72px;
+      font-weight: bold;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    #introSubtitle {
+      font-size: 28px;
+      color: #00ff88;
+      margin-bottom: 80px;
+      letter-spacing: 3px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    #creator {
+      font-size: 24px;
+      color: #ffffff;
+      margin-top: 30px;
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+      opacity: 0.95;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+      font-weight: 600;
+    }
+
+    #playButton {
+      background: #00ff88;
+      color: #0f1923;
+      border: none;
+      padding: 20px 80px;
+      font-size: 32px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      pointer-events: auto;
+      transition: all 0.3s;
+      box-shadow: 0 8px 30px rgba(0, 255, 136, 0.4);
+    }
+
+    #playButton:hover {
+      background: #00dd77;
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(0, 255, 136, 0.6);
+    }
+
+    #minimap {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      width: 200px;
+      height: 200px;
+      background: rgba(15, 25, 35, 0.9);
+      border: 2px solid #00ff88;
+      border-radius: 4px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    #minimapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #ammoWarning {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 70, 85, 0.95);
+      color: #fff;
+      padding: 20px 40px;
+      border-radius: 8px;
+      font-size: 32px;
+      font-weight: bold;
+      display: none;
+      pointer-events: none;
+      text-align: center;
+      border: 3px solid #ff1744;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="gameContainer">
+   <div id="introScreen">
+    <div id="introTitle">
+     UHORANT
+    </div>
+    <div style="font-size: 20px; color: #ffffff; margin-top: -10px; margin-bottom: 15px; letter-spacing: 2px; opacity: 0.8;">
+     우호란트
+    </div>
+    <div id="introSubtitle">
+     3D FPS EXPERIENCE
+    </div>
+    <div id="instructions">
+     WASD: 이동 | Shift: 달리기 | Space: 점프 | 마우스: 시점 전환 | 클릭: 발사 | R: 재장전<br>
+     머리 1방 | 몸통 2방 | 다리 3방 | 목표: 10000점 | 총알: 330발
+    </div>
+    <div id="creator">
+     제작자: 이정현
+    </div><button id="playButton">P를 눌러 시작</button>
+   </div>
+   <canvas id="gameCanvas"></canvas>
+   <div id="hud">
+    <div id="stats">
+     <div id="title">
+      VALORANT FPS 3D
+     </div>
+     <div id="score">
+      <span id="scoreValue">0</span> / 10000
+     </div>
+    </div>
+    <div id="health"><span class="stat-label">체력</span><span id="healthValue">100</span>
+     <div id="healthBar">
+      <div id="healthFill"></div>
+     </div>
+    </div>
+    <div id="stamina"><span class="stat-label">스태미나</span><span id="staminaValue">100</span>
+     <div id="staminaBar">
+      <div id="staminaFill"></div>
+     </div>
+    </div>
+    <div id="crosshair">
+     <div class="crosshair-line crosshair-h"></div>
+     <div class="crosshair-line crosshair-v"></div>
+     <div class="crosshair-line crosshair-dot"></div>
+    </div>
+    <div id="hitmarker">
+     <div class="hitmarker-line hit-tl"></div>
+     <div class="hitmarker-line hit-tr"></div>
+     <div class="hitmarker-line hit-bl"></div>
+     <div class="hitmarker-line hit-br"></div>
+    </div>
+    <div id="ammoCounter"><span id="currentAmmo">30</span> / <span id="reserveAmmo">270</span> <span id="ammoLabel">VANDAL</span>
+    </div>
+    <div id="minimap">
+     <canvas id="minimapCanvas" width="200" height="200"></canvas>
+    </div>
+    <div id="ammoWarning">
+     탄약 부족!
+    </div>
+    <div id="gameOver">
+     <h2>패배</h2>
+     <div id="finalScore">
+      최종 점수: 0
+     </div><button id="restartBtn">다시 시작</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "VALORANT FPS 3D",
+      instructions_text: "WASD: 이동 | Shift: 달리기 | Space: 점프 | 클릭: 발사 | R: 재장전",
+      primary_color: "#00ff88",
+      background_color: "#0f1923",
+      surface_color: "#0f1923",
+      text_color: "#ffffff",
+      danger_color: "#ff4655"
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const minimapCanvas = document.getElementById('minimapCanvas');
+    const minimapCtx = minimapCanvas.getContext('2d');
+    
+    let score = 0;
+    let health = 100;
+    let ammo = 30;
+    let maxAmmo = 30;
+    let reserveAmmo = 270;
+    let enemies = [];
+    let gameRunning = true;
+    let viewBob = 0;
+    let recoilOffset = 0;
+    let pointerLocked = false;
+
+    let stamina = 100;
+    let maxStamina = 100;
+    let staminaDrained = false;
+    const staminaDrainRate = 0.5;
+    const staminaRegenRate = 0.3;
+
+    let playerX = 0;
+    let playerY = 1.6;
+    let playerZ = 0;
+    let cameraYaw = 0;
+    let cameraPitch = 0;
+    let playerVelocityY = 0;
+    let isJumping = false;
+    let isOnGround = true;
+
+    const moveSpeed = 0.08;
+    const sprintSpeed = 0.15;
+    const mouseSensitivity = 0.002;
+    const jumpForce = 0.15;
+    const gravity = 0.008;
+
+    function checkCollision(x, z, radius) {
+      for (let wall of walls) {
+        const closestX = Math.max(wall.x - wall.width/2, Math.min(x, wall.x + wall.width/2));
+        const closestZ = Math.max(wall.z - wall.depth/2, Math.min(z, wall.z + wall.depth/2));
+        
+        const distanceX = x - closestX;
+        const distanceZ = z - closestZ;
+        const distanceSquared = distanceX * distanceX + distanceZ * distanceZ;
+        
+        if (distanceSquared < radius * radius) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    const walls = [
+      { x: -10, y: 0, z: 15, width: 3, height: 3, depth: 3, color: '#8B7355' },
+      { x: 15, y: 0, z: -10, width: 4, height: 4, depth: 4, color: '#A0826D' },
+      { x: -20, y: 0, z: -15, width: 5, height: 3.5, depth: 3, color: '#6B5345' },
+      { x: 8, y: 0, z: 25, width: 3, height: 5, depth: 4, color: '#8B7355' },
+      { x: -5, y: 0, z: -8, width: 2, height: 2, depth: 2, color: '#9B8B7E' },
+      { x: 25, y: 0, z: 10, width: 4, height: 3, depth: 5, color: '#A0826D' },
+      { x: -18, y: 0, z: 8, width: 3, height: 4, depth: 3, color: '#6B5345' },
+      { x: 12, y: 0, z: -25, width: 4, height: 3, depth: 4, color: '#8B7355' },
+      { x: -25, y: 0, z: 20, width: 3, height: 4, depth: 6, color: '#9B8B7E' },
+      { x: 5, y: 0, z: -18, width: 2.5, height: 2.5, depth: 2.5, color: '#A0826D' },
+      { x: 20, y: 0, z: 22, width: 4, height: 3.5, depth: 3, color: '#6B5345' },
+      { x: -12, y: 0, z: -25, width: 3, height: 4, depth: 4, color: '#9B8B7E' },
+      { x: 18, y: 0, z: 5, width: 3, height: 3, depth: 3, color: '#8B7355' },
+      { x: -8, y: 0, z: 30, width: 5, height: 3, depth: 4, color: '#A0826D' },
+      { x: 28, y: 0, z: -5, width: 3, height: 4, depth: 3, color: '#6B5345' },
+      
+      { x: -15, y: 0, z: -8, width: 2.5, height: 3, depth: 2.5, color: '#7A6350' },
+      { x: 22, y: 0, z: -18, width: 3.5, height: 4, depth: 3, color: '#9B8B7E' },
+      { x: -28, y: 0, z: 5, width: 4, height: 3.5, depth: 4, color: '#A0826D' },
+      { x: 10, y: 0, z: 12, width: 2, height: 2.5, depth: 2, color: '#8B7355' },
+      { x: -5, y: 0, z: 22, width: 3, height: 3, depth: 3, color: '#6B5345' },
+      { x: 30, y: 0, z: 18, width: 3.5, height: 4, depth: 3.5, color: '#7A6350' },
+      { x: -22, y: 0, z: -20, width: 4, height: 3, depth: 5, color: '#9B8B7E' },
+      { x: 8, y: 0, z: -5, width: 2.5, height: 2, depth: 2.5, color: '#A0826D' },
+      { x: -12, y: 0, z: 28, width: 3, height: 4, depth: 3, color: '#8B7355' },
+      { x: 25, y: 0, z: -12, width: 4, height: 3.5, depth: 4, color: '#6B5345' },
+      
+      { x: -30, y: 0, z: -8, width: 3, height: 3, depth: 3, color: '#7A6350' },
+      { x: 15, y: 0, z: 18, width: 2.5, height: 3, depth: 2.5, color: '#9B8B7E' },
+      { x: -8, y: 0, z: -22, width: 3.5, height: 4, depth: 3, color: '#A0826D' },
+      { x: 28, y: 0, z: 25, width: 4, height: 3, depth: 4, color: '#8B7355' },
+      { x: 0, y: 0, z: 15, width: 2, height: 2.5, depth: 2, color: '#6B5345' },
+      { x: -18, y: 0, z: -12, width: 3, height: 3.5, depth: 3, color: '#7A6350' },
+      { x: 12, y: 0, z: -15, width: 2.5, height: 2.5, depth: 2.5, color: '#9B8B7E' },
+      { x: -25, y: 0, z: 12, width: 4, height: 4, depth: 3.5, color: '#A0826D' },
+      { x: 20, y: 0, z: -28, width: 3, height: 3, depth: 3, color: '#8B7355' },
+      { x: -15, y: 0, z: 25, width: 3.5, height: 3.5, depth: 4, color: '#6B5345' },
+      
+      { x: 3, y: 0, z: -12, width: 2, height: 2, depth: 2, color: '#7A6350' },
+      { x: -32, y: 0, z: 15, width: 3, height: 3.5, depth: 3, color: '#9B8B7E' },
+      { x: 18, y: 0, z: -8, width: 2.5, height: 2.5, depth: 2.5, color: '#A0826D' },
+      { x: -10, y: 0, z: -18, width: 3, height: 3, depth: 3, color: '#8B7355' },
+      { x: 25, y: 0, z: 2, width: 4, height: 3.5, depth: 3.5, color: '#6B5345' },
+      { x: -20, y: 0, z: 30, width: 3.5, height: 4, depth: 3, color: '#7A6350' },
+      { x: 8, y: 0, z: 8, width: 2, height: 2, depth: 2, color: '#9B8B7E' },
+      { x: -15, y: 0, z: -28, width: 4, height: 3, depth: 4, color: '#A0826D' },
+      { x: 30, y: 0, z: -15, width: 3, height: 3.5, depth: 3, color: '#8B7355' },
+      { x: -3, y: 0, z: 18, width: 2.5, height: 2.5, depth: 2.5, color: '#6B5345' },
+      
+      { x: -25, y: 0, z: -10, width: 5, height: 5, depth: 5, color: '#5A4A3A' },
+      { x: 20, y: 0, z: 15, width: 6, height: 4, depth: 4, color: '#6B5B4B' },
+      { x: -15, y: 0, z: 18, width: 4.5, height: 4.5, depth: 4, color: '#7A6A5A' },
+      { x: 15, y: 0, z: -20, width: 5, height: 4, depth: 5, color: '#8A7A6A' },
+      
+      { x: 0, y: 0, z: 5, width: 4, height: 1.5, depth: 4, color: '#AA9988', jumpable: true },
+      { x: -8, y: 0, z: -5, width: 3, height: 1.2, depth: 3, color: '#BB8877', jumpable: true },
+      { x: 12, y: 0, z: 8, width: 3.5, height: 1.8, depth: 3.5, color: '#998866', jumpable: true },
+      { x: -18, y: 0, z: 15, width: 4, height: 1.5, depth: 4, color: '#AA9988', jumpable: true },
+      { x: 22, y: 0, z: -8, width: 3, height: 1.3, depth: 3, color: '#BB8877', jumpable: true }
+    ];
+    
+    let healthPacks = [];
+
+    const keys = {};
+    document.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === 'r' || e.key === 'R') {
+        reload();
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function startGame() {
+      document.getElementById('introScreen').classList.add('hidden');
+      canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+      canvas.requestPointerLock();
+    }
+    
+    document.getElementById('playButton').addEventListener('click', startGame);
+    
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'p' || e.key === 'P') && !document.getElementById('introScreen').classList.contains('hidden')) {
+        startGame();
+      }
+    });
+
+    canvas.addEventListener('click', () => {
+      if (!pointerLocked && gameRunning) {
+        canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+        canvas.requestPointerLock();
+      } else if (pointerLocked && gameRunning) {
+        shoot();
+      }
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      pointerLocked = !!(document.pointerLockElement === canvas || document.mozPointerLockElement === canvas);
+    });
+
+    document.addEventListener('mozpointerlockchange', () => {
+      pointerLocked = !!(document.pointerLockElement === canvas || document.mozPointerLockElement === canvas);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!pointerLocked || !gameRunning) return;
+      
+      const movementX = e.movementX || e.mozMovementX || 0;
+      const movementY = e.movementY || e.mozMovementY || 0;
+      
+      cameraYaw -= movementX * mouseSensitivity;
+      cameraPitch += movementY * mouseSensitivity;
+      
+      cameraPitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, cameraPitch));
+    });
+
+    function reload() {
+      if (ammo < maxAmmo && reserveAmmo > 0) {
+        const needed = maxAmmo - ammo;
+        const reloadAmount = Math.min(needed, reserveAmmo);
+        ammo += reloadAmount;
+        reserveAmmo -= reloadAmount;
+        updateAmmo();
+      }
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Enemy {
+      constructor() {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 5 + Math.random() * 10;
+        this.x = Math.cos(angle) * distance;
+        this.z = Math.sin(angle) * distance;
+        this.y = 0;
+        this.width = 0.6;
+        this.height = 1.8;
+        this.speed = 0.02;
+        this.shootTimer = Math.random() * 120;
+        this.health = 3;
+        this.type = 'ground';
+      }
+
+      update() {
+        const dx = playerX - this.x;
+        const dz = playerZ - this.z;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        
+        if (dist > 2) {
+          const newX = this.x + (dx / dist) * this.speed;
+          const newZ = this.z + (dz / dist) * this.speed;
+          
+          if (!checkCollision(newX, newZ, 0.4)) {
+            this.x = newX;
+            this.z = newZ;
+          }
+        }
+
+        this.shootTimer--;
+        if (this.shootTimer <= 0) {
+          this.shootTimer = 60 + Math.random() * 120;
+          if (Math.random() < 0.3 && dist < 10) {
+            health -= 8;
+            updateHealth();
+            if (health <= 0) {
+              endGame();
+            }
+          }
+        }
+      }
+
+      projectToScreen() {
+        const dx = this.x - playerX;
+        const dy = this.y + this.height / 2 - playerY;
+        const dz = this.z - playerZ;
+
+        const cosY = Math.cos(-cameraYaw);
+        const sinY = Math.sin(-cameraYaw);
+        const rotX = dx * cosY - dz * sinY;
+        const rotZ = dx * sinY + dz * cosY;
+
+        const cosP = Math.cos(-cameraPitch);
+        const sinP = Math.sin(-cameraPitch);
+        const rotY = dy * cosP - rotZ * sinP;
+        const finalZ = dy * sinP + rotZ * cosP;
+
+        if (finalZ <= 0.1) return null;
+
+        const scale = (canvas.width * 0.5) / finalZ;
+        const screenX = canvas.width / 2 + rotX * scale;
+        const screenY = canvas.height / 2 - rotY * scale;
+        const size = this.width * scale;
+        const heightSize = this.height * scale;
+
+        return { x: screenX, y: screenY, width: size, height: heightSize, distance: finalZ };
+      }
+
+      draw() {
+        const projected = this.projectToScreen();
+        if (!projected) return;
+
+        const { x, y, width, height } = projected;
+
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillRect(x - width / 2, y - height / 2, width, height * 0.6);
+        
+        ctx.fillStyle = '#ff8787';
+        ctx.fillRect(x - width / 3, y - height / 2 - width * 0.6, width * 0.66, width * 0.6);
+        
+        ctx.fillStyle = '#000';
+        ctx.fillRect(x - width / 4, y - height / 2 - width * 0.4, width * 0.15, width * 0.1);
+        ctx.fillRect(x + width / 10, y - height / 2 - width * 0.4, width * 0.15, width * 0.1);
+
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillRect(x - width * 0.7, y - height / 2 + height * 0.15, width * 0.25, height * 0.3);
+        ctx.fillRect(x + width * 0.45, y - height / 2 + height * 0.15, width * 0.25, height * 0.3);
+      }
+
+      getHitZone() {
+        const projected = this.projectToScreen();
+        if (!projected) return null;
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const { x, y, width, height } = projected;
+
+        if (centerX < x - width / 2 || centerX > x + width / 2) return null;
+
+        const headTop = y - height / 2 - width * 0.6;
+        const headBottom = y - height / 2 + height * 0.1;
+        if (centerY >= headTop && centerY <= headBottom) {
+          return 'head';
+        }
+
+        const bodyTop = headBottom;
+        const bodyBottom = y - height / 2 + height * 0.6;
+        if (centerY >= bodyTop && centerY <= bodyBottom) {
+          return 'body';
+        }
+
+        const legsTop = bodyBottom;
+        const legsBottom = y + height / 2;
+        if (centerY >= legsTop && centerY <= legsBottom) {
+          return 'legs';
+        }
+
+        return null;
+      }
+    }
+
+    class FlyingEnemy {
+      constructor() {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 8 + Math.random() * 12;
+        this.x = Math.cos(angle) * distance;
+        this.z = Math.sin(angle) * distance;
+        this.y = 5 + Math.random() * 3;
+        this.width = 0.8;
+        this.height = 1.2;
+        this.speed = 0.03;
+        this.shootTimer = Math.random() * 120;
+        this.health = 2;
+        this.type = 'flying';
+        this.attackDistance = 6;
+        this.isAttacking = false;
+        this.attackCooldown = 0;
+        this.hoverHeight = this.y;
+      }
+
+      update() {
+        const dx = playerX - this.x;
+        const dz = playerZ - this.z;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        
+        if (dist < this.attackDistance && !this.isAttacking && this.attackCooldown <= 0) {
+          this.isAttacking = true;
+        }
+        
+        if (this.isAttacking) {
+          const newX = this.x + (dx / dist) * this.speed * 2;
+          const newZ = this.z + (dz / dist) * this.speed * 2;
+          
+          this.x = newX;
+          this.z = newZ;
+          this.y = Math.max(0.6, this.y - 0.04);
+          
+          if (dist < 2) {
+            health -= 12;
+            updateHealth();
+            if (health <= 0) {
+              endGame();
+            }
+            this.isAttacking = false;
+            this.attackCooldown = 180;
+            this.hoverHeight = 5 + Math.random() * 3;
+          }
+        } else {
+          const newX = this.x + (dx / dist) * this.speed * 0.5;
+          const newZ = this.z + (dz / dist) * this.speed * 0.5;
+          
+          this.x = newX;
+          this.z = newZ;
+          
+          if (this.y < this.hoverHeight) {
+            this.y = Math.min(this.hoverHeight, this.y + 0.03);
+          }
+          
+          if (this.attackCooldown > 0) {
+            this.attackCooldown--;
+          }
+        }
+
+        this.shootTimer--;
+        if (this.shootTimer <= 0 && !this.isAttacking) {
+          this.shootTimer = 90 + Math.random() * 120;
+          if (Math.random() < 0.2 && dist < 12) {
+            health -= 5;
+            updateHealth();
+            if (health <= 0) {
+              endGame();
+            }
+          }
+        }
+      }
+
+      projectToScreen() {
+        const dx = this.x - playerX;
+        const dy = this.y + this.height / 2 - playerY;
+        const dz = this.z - playerZ;
+
+        const cosY = Math.cos(-cameraYaw);
+        const sinY = Math.sin(-cameraYaw);
+        const rotX = dx * cosY - dz * sinY;
+        const rotZ = dx * sinY + dz * cosY;
+
+        const cosP = Math.cos(-cameraPitch);
+        const sinP = Math.sin(-cameraPitch);
+        const rotY = dy * cosP - rotZ * sinP;
+        const finalZ = dy * sinP + rotZ * cosP;
+
+        if (finalZ <= 0.1) return null;
+
+        const scale = (canvas.width * 0.5) / finalZ;
+        const screenX = canvas.width / 2 + rotX * scale;
+        const screenY = canvas.height / 2 - rotY * scale;
+        const size = this.width * scale;
+        const heightSize = this.height * scale;
+
+        return { x: screenX, y: screenY, width: size, height: heightSize, distance: finalZ };
+      }
+
+      draw() {
+        const projected = this.projectToScreen();
+        if (!projected) return;
+
+        const { x, y, width, height } = projected;
+
+        ctx.fillStyle = '#4da6ff';
+        ctx.beginPath();
+        ctx.moveTo(x, y - height / 2);
+        ctx.lineTo(x - width / 2, y + height / 2);
+        ctx.lineTo(x + width / 2, y + height / 2);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.fillStyle = '#66b3ff';
+        ctx.beginPath();
+        ctx.moveTo(x - width / 2, y);
+        ctx.lineTo(x - width * 1.2, y - height * 0.2);
+        ctx.lineTo(x - width * 1.2, y + height * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.moveTo(x + width / 2, y);
+        ctx.lineTo(x + width * 1.2, y - height * 0.2);
+        ctx.lineTo(x + width * 1.2, y + height * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath();
+        ctx.arc(x - width * 0.15, y - height * 0.2, width * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x + width * 0.15, y - height * 0.2, width * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        
+        if (this.isAttacking) {
+          ctx.strokeStyle = '#ff0000';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x, y - height / 2);
+          ctx.lineTo(x - width / 2, y + height / 2);
+          ctx.lineTo(x + width / 2, y + height / 2);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+
+      getHitZone() {
+        const projected = this.projectToScreen();
+        if (!projected) return null;
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const { x, y, width, height } = projected;
+
+        if (centerX < x - width / 2 || centerX > x + width / 2) return null;
+
+        const headTop = y - height / 2 - width * 0.6;
+        const headBottom = y - height / 2 + height * 0.1;
+        if (centerY >= headTop && centerY <= headBottom) {
+          return 'head';
+        }
+
+        const bodyTop = headBottom;
+        const bodyBottom = y - height / 2 + height * 0.6;
+        if (centerY >= bodyTop && centerY <= bodyBottom) {
+          return 'body';
+        }
+
+        const legsTop = bodyBottom;
+        const legsBottom = y + height / 2;
+        if (centerY >= legsTop && centerY <= legsBottom) {
+          return 'legs';
+        }
+
+        return null;
+      }
+    }
+
+    function spawnEnemy() {
+      if (gameRunning && enemies.length < 30) {
+        if (Math.random() < 0.6) {
+          enemies.push(new Enemy());
+        } else {
+          enemies.push(new FlyingEnemy());
+        }
+      }
+    }
+    
+    function spawnHealthPack() {
+      if (gameRunning && healthPacks.length < 3) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 10 + Math.random() * 15;
+        healthPacks.push({
+          x: Math.cos(angle) * distance,
+          z: Math.sin(angle) * distance,
+          y: 0.5,
+          size: 0.5
+        });
+      }
+    }
+
+    setInterval(spawnEnemy, 1000);
+    setInterval(spawnHealthPack, 20000);
+
+    function drawBox3D(x, y, z, width, height, depth, color) {
+      const dx = x - playerX;
+      const dz = z - playerZ;
+      const distanceToCamera = Math.sqrt(dx * dx + dz * dz);
+      
+      const vertices = [
+        [x - width/2, y, z - depth/2],
+        [x + width/2, y, z - depth/2],
+        [x + width/2, y, z + depth/2],
+        [x - width/2, y, z + depth/2],
+        [x - width/2, y + height, z - depth/2],
+        [x + width/2, y + height, z - depth/2],
+        [x + width/2, y + height, z + depth/2],
+        [x - width/2, y + height, z + depth/2],
+      ];
+
+      const projected = vertices.map(v => project3D(v[0], v[1], v[2]));
+      if (projected.some(p => !p)) return { distance: distanceToCamera, draw: null };
+
+      function getFaceVisibility(faceCenter) {
+        const toCameraX = playerX - faceCenter[0];
+        const toCameraZ = playerZ - faceCenter[2];
+        const faceNormalX = faceCenter[3];
+        const faceNormalZ = faceCenter[4];
+        return (toCameraX * faceNormalX + toCameraZ * faceNormalZ) > 0;
+      }
+
+      const faces = [
+        { points: [projected[0], projected[1], projected[5], projected[4]], center: [x, y + height/2, z - depth/2, 0, -1], shade: 1.0 },
+        { points: [projected[2], projected[3], projected[7], projected[6]], center: [x, y + height/2, z + depth/2, 0, 1], shade: 0.6 },
+        { points: [projected[3], projected[0], projected[4], projected[7]], center: [x - width/2, y + height/2, z, -1, 0], shade: 0.7 },
+        { points: [projected[1], projected[2], projected[6], projected[5]], center: [x + width/2, y + height/2, z, 1, 0], shade: 0.8 },
+        { points: [projected[4], projected[5], projected[6], projected[7]], center: [x, y + height, z, 0, 0], shade: 0.9 },
+        { points: [projected[3], projected[2], projected[1], projected[0]], center: [x, y, z, 0, 0], shade: 0.5 }
+      ];
+
+      return {
+        distance: distanceToCamera,
+        draw: () => {
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 1.5;
+
+          faces.forEach(face => {
+            if (getFaceVisibility(face.center)) {
+              const baseColor = color;
+              const r = parseInt(baseColor.slice(1, 3), 16);
+              const g = parseInt(baseColor.slice(3, 5), 16);
+              const b = parseInt(baseColor.slice(5, 7), 16);
+              
+              const shadedR = Math.floor(r * face.shade);
+              const shadedG = Math.floor(g * face.shade);
+              const shadedB = Math.floor(b * face.shade);
+              
+              ctx.fillStyle = `rgb(${shadedR}, ${shadedG}, ${shadedB})`;
+              drawFace(face.points);
+            }
+          });
+        }
+      };
+    }
+
+    function drawFace(points) {
+      if (!points.every(p => p)) return;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function project3D(x, y, z) {
+      const dx = x - playerX;
+      const dy = y - playerY;
+      const dz = z - playerZ;
+
+      const cosY = Math.cos(-cameraYaw);
+      const sinY = Math.sin(-cameraYaw);
+      const rotX = dx * cosY - dz * sinY;
+      const rotZ = dx * sinY + dz * cosY;
+
+      const cosP = Math.cos(-cameraPitch);
+      const sinP = Math.sin(-cameraPitch);
+      const rotY = dy * cosP - rotZ * sinP;
+      const finalZ = dy * sinP + rotZ * cosP;
+
+      if (finalZ <= 0.1) return null;
+
+      const scale = (canvas.width * 0.5) / finalZ;
+      const screenY = canvas.height / 2 - rotY * scale;
+      
+      return {
+        x: canvas.width / 2 + rotX * scale,
+        y: screenY,
+        z: finalZ
+      };
+    }
+
+    function drawMinimap() {
+      minimapCtx.fillStyle = 'rgba(15, 25, 35, 0.95)';
+      minimapCtx.fillRect(0, 0, 200, 200);
+
+      const scale = 3;
+      const centerX = 100;
+      const centerY = 100;
+
+      minimapCtx.fillStyle = '#8B7355';
+      walls.forEach(wall => {
+        const mapX = centerX + (wall.x - playerX) * scale;
+        const mapZ = centerY + (wall.z - playerZ) * scale;
+        const mapWidth = wall.width * scale;
+        const mapDepth = wall.depth * scale;
+        minimapCtx.fillRect(mapX - mapWidth/2, mapZ - mapDepth/2, mapWidth, mapDepth);
+      });
+
+      enemies.forEach(enemy => {
+        const mapX = centerX + (enemy.x - playerX) * scale;
+        const mapZ = centerY + (enemy.z - playerZ) * scale;
+        
+        if (enemy.type === 'flying') {
+          minimapCtx.fillStyle = '#4da6ff';
+          minimapCtx.beginPath();
+          minimapCtx.moveTo(mapX, mapZ - 5);
+          minimapCtx.lineTo(mapX - 4, mapZ + 3);
+          minimapCtx.lineTo(mapX + 4, mapZ + 3);
+          minimapCtx.closePath();
+          minimapCtx.fill();
+          
+          if (enemy.isAttacking) {
+            minimapCtx.strokeStyle = '#ff0000';
+            minimapCtx.lineWidth = 2;
+            minimapCtx.stroke();
+          }
+        } else {
+          minimapCtx.fillStyle = '#ff4655';
+          minimapCtx.beginPath();
+          minimapCtx.arc(mapX, mapZ, 4, 0, Math.PI * 2);
+          minimapCtx.fill();
+        }
+      });
+      
+      minimapCtx.fillStyle = '#00ff00';
+      healthPacks.forEach(pack => {
+        const mapX = centerX + (pack.x - playerX) * scale;
+        const mapZ = centerY + (pack.z - playerZ) * scale;
+        minimapCtx.fillRect(mapX - 3, mapZ - 3, 6, 6);
+      });
+
+      minimapCtx.fillStyle = '#00ff88';
+      minimapCtx.fillRect(centerX - 5, centerY - 5, 10, 10);
+      
+      minimapCtx.strokeStyle = '#00dd77';
+      minimapCtx.lineWidth = 2;
+      minimapCtx.strokeRect(centerX - 5, centerY - 5, 10, 10);
+
+      minimapCtx.strokeStyle = '#00ff88';
+      minimapCtx.lineWidth = 2;
+      minimapCtx.strokeRect(1, 1, 198, 198);
+    }
+
+    function drawWeapon() {
+      const wobble = Math.sin(viewBob) * 4;
+      const horizontalWobble = Math.cos(viewBob * 0.5) * 6;
+      const baseY = canvas.height - 200 + wobble - recoilOffset;
+      const baseX = canvas.width - 350 + horizontalWobble;
+
+      ctx.fillStyle = '#c49464';
+      ctx.fillRect(baseX - 30, baseY + 60, 50, 85);
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(baseX - 28, baseY + 60, 46, 25);
+      
+      ctx.fillStyle = '#d4a574';
+      ctx.beginPath();
+      ctx.ellipse(baseX - 5, baseY + 70, 38, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c49464';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(baseX - 20 + i * 10, baseY + 85, 8, 20);
+      }
+      
+      ctx.fillStyle = '#1a1a2a';
+      ctx.fillRect(baseX, baseY, 220, 38);
+      ctx.strokeStyle = '#0a0a1a';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(baseX + 20 + i * 40, baseY + 5);
+        ctx.lineTo(baseX + 20 + i * 40, baseY + 33);
+        ctx.stroke();
+      }
+      
+      ctx.fillStyle = '#0d0d1a';
+      ctx.fillRect(baseX - 120, baseY + 12, 145, 16);
+      ctx.fillRect(baseX - 130, baseY + 10, 15, 20);
+      ctx.fillStyle = '#1a1a2a';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(baseX - 120 + i * 35, baseY + 14, 3, 12);
+      }
+      
+      ctx.strokeStyle = defaultConfig.primary_color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(baseX + 70, baseY - 35, 75, 32);
+      ctx.fillStyle = `${defaultConfig.primary_color}33`;
+      ctx.fillRect(baseX + 73, baseY - 32, 69, 26);
+      ctx.strokeStyle = defaultConfig.primary_color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(baseX + 107, baseY - 30);
+      ctx.lineTo(baseX + 107, baseY - 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(baseX + 95, baseY - 20);
+      ctx.lineTo(baseX + 119, baseY - 20);
+      ctx.stroke();
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(baseX + 75, baseY - 5, 65, 8);
+      
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(baseX + 10, baseY - 8, 180, 8);
+      ctx.fillStyle = '#1a1a2a';
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect(baseX + 15 + i * 22, baseY - 7, 2, 6);
+      }
+
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(baseX + 80, baseY + 38, 42, 65);
+      ctx.fillStyle = '#1a1a2a';
+      ctx.fillRect(baseX + 83, baseY + 41, 36, 18);
+      
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(baseX + 180, baseY + 38, 75, 65);
+      ctx.fillStyle = '#1a1a2a';
+      ctx.fillRect(baseX + 195, baseY + 50, 8, 25);
+      
+      ctx.fillStyle = '#c49464';
+      ctx.fillRect(baseX + 190, baseY + 45, 85, 75);
+      ctx.fillRect(baseX + 250, baseY + 85, 125, 85);
+      
+      ctx.fillStyle = '#d4a574';
+      ctx.beginPath();
+      ctx.ellipse(baseX + 215, baseY + 55, 40, 34, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = '#c49464';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(baseX + 200 + i * 13, baseY + 60, 11, 30);
+      }
+      
+      ctx.fillStyle = '#2a2a3a';
+      ctx.beginPath();
+      ctx.arc(baseX + 270, baseY + 110, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    let muzzleFlash = false;
+    let muzzleFlashTimer = 0;
+    let hitmarkerTimer = 0;
+
+    function showHitmarker() {
+      document.getElementById('hitmarker').style.display = 'block';
+      hitmarkerTimer = 10;
+    }
+
+    let ammoWarningTimer = 0;
+
+    function showAmmoWarning() {
+      document.getElementById('ammoWarning').style.display = 'block';
+      ammoWarningTimer = 60;
+    }
+
+    function shoot() {
+      if (!gameRunning) return;
+      
+      if (ammo <= 0) {
+        showAmmoWarning();
+        
+        if (reserveAmmo <= 0) {
+          gameRunning = false;
+          document.exitPointerLock();
+          document.getElementById('gameOver').querySelector('h2').textContent = '패배';
+          document.getElementById('gameOver').querySelector('h2').style.color = defaultConfig.danger_color;
+          document.getElementById('gameOver').style.borderColor = defaultConfig.danger_color;
+          document.getElementById('finalScore').textContent = `최종 점수: ${score} (탄약 소진)`;
+          document.getElementById('gameOver').style.display = 'block';
+        }
+        return;
+      }
+
+      ammo--;
+      updateAmmo();
+
+      muzzleFlash = true;
+      muzzleFlashTimer = 3;
+      recoilOffset = 15;
+
+      let hit = false;
+      enemies = enemies.filter(enemy => {
+        const hitZone = enemy.getHitZone();
+        if (hitZone) {
+          hit = true;
+          showHitmarker();
+          
+          let damage = 0;
+          if (enemy.type === 'flying') {
+            damage = 1;
+          } else {
+            if (hitZone === 'head') {
+              damage = 3;
+            } else if (hitZone === 'body') {
+              damage = 2;
+            } else if (hitZone === 'legs') {
+              damage = 1;
+            }
+          }
+          
+          enemy.health -= damage;
+          
+          if (enemy.health <= 0) {
+            if (enemy.type === 'flying') {
+              score += 200;
+            } else {
+              score += 100;
+            }
+            updateScore();
+            
+            if (score >= 10000) {
+              winGame();
+            }
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+
+      let moveX = 0;
+      let moveZ = 0;
+
+      if (keys['w']) {
+        moveX -= Math.sin(cameraYaw);
+        moveZ += Math.cos(cameraYaw);
+      }
+      if (keys['s']) {
+        moveX += Math.sin(cameraYaw);
+        moveZ -= Math.cos(cameraYaw);
+      }
+      if (keys['a']) {
+        moveX -= Math.cos(cameraYaw);
+        moveZ -= Math.sin(cameraYaw);
+      }
+      if (keys['d']) {
+        moveX += Math.cos(cameraYaw);
+        moveZ += Math.sin(cameraYaw);
+      }
+
+      if (moveX !== 0 || moveZ !== 0) {
+        const magnitude = Math.sqrt(moveX * moveX + moveZ * moveZ);
+        
+        let isSprinting = false;
+        if (keys['shift'] && !staminaDrained && stamina > 0) {
+          isSprinting = true;
+          stamina = Math.max(0, stamina - staminaDrainRate);
+          if (stamina === 0) {
+            staminaDrained = true;
+          }
+          updateStamina();
+        }
+        
+        const currentSpeed = isSprinting ? sprintSpeed : moveSpeed;
+        moveX = (moveX / magnitude) * currentSpeed;
+        moveZ = (moveZ / magnitude) * currentSpeed;
+
+        const newX = playerX + moveX;
+        const newZ = playerZ + moveZ;
+        
+        if (!checkCollision(newX, newZ, 0.5)) {
+          playerX = newX;
+          playerZ = newZ;
+        }
+      }
+
+      if (!keys['shift'] || moveX === 0 && moveZ === 0) {
+        if (stamina < maxStamina) {
+          stamina = Math.min(maxStamina, stamina + staminaRegenRate);
+          updateStamina();
+        }
+        
+        if (stamina === maxStamina) {
+          staminaDrained = false;
+        }
+      }
+
+      if (keys[' '] && isOnGround && !isJumping) {
+        playerVelocityY = jumpForce;
+        isJumping = true;
+        isOnGround = false;
+      }
+      
+      playerVelocityY -= gravity;
+      playerY += playerVelocityY;
+      
+      let groundLevel = 1.6;
+      
+      for (let wall of walls) {
+        if (wall.jumpable) {
+          const onPlatformX = playerX > wall.x - wall.width/2 && playerX < wall.x + wall.width/2;
+          const onPlatformZ = playerZ > wall.z - wall.depth/2 && playerZ < wall.z + wall.depth/2;
+          const abovePlatform = playerY - 1.6 <= wall.height + 0.1 && playerY - 1.6 >= wall.height - 0.5;
+          
+          if (onPlatformX && onPlatformZ && abovePlatform && playerVelocityY <= 0) {
+            groundLevel = wall.height + 1.6;
+            break;
+          }
+        }
+      }
+      
+      if (playerY <= groundLevel) {
+        playerY = groundLevel;
+        playerVelocityY = 0;
+        isOnGround = true;
+        isJumping = false;
+      }
+      
+      healthPacks = healthPacks.filter(pack => {
+        const dx = playerX - pack.x;
+        const dz = playerZ - pack.z;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 1.5 && Math.abs(playerY - pack.y) < 2) {
+          health = Math.min(100, health + 20);
+          updateHealth();
+          return false;
+        }
+        return true;
+      });
+
+      if (keys['w'] || keys['a'] || keys['s'] || keys['d']) {
+        viewBob += 0.15;
+      } else {
+        viewBob *= 0.95;
+      }
+
+      if (recoilOffset > 0) {
+        recoilOffset *= 0.8;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#87CEEB');
+      gradient.addColorStop(1, '#E0F6FF');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const renderQueue = [];
+
+      walls.forEach(wall => {
+        const boxData = drawBox3D(wall.x, wall.y, wall.z, wall.width, wall.height, wall.depth, wall.color);
+        if (boxData && boxData.draw) {
+          renderQueue.push(boxData);
+        }
+      });
+
+      enemies.forEach((enemy) => {
+        enemy.update();
+        const projected = enemy.projectToScreen();
+        if (projected) {
+          renderQueue.push({
+            distance: projected.distance,
+            draw: () => enemy.draw()
+          });
+        }
+      });
+
+      healthPacks.forEach(pack => {
+        const dx = pack.x - playerX;
+        const dy = pack.y - playerY;
+        const dz = pack.z - playerZ;
+
+        const cosY = Math.cos(-cameraYaw);
+        const sinY = Math.sin(-cameraYaw);
+        const rotX = dx * cosY - dz * sinY;
+        const rotZ = dx * sinY + dz * cosY;
+
+        const cosP = Math.cos(-cameraPitch);
+        const sinP = Math.sin(-cameraPitch);
+        const rotY = dy * cosP - rotZ * sinP;
+        const finalZ = dy * sinP + rotZ * cosP;
+
+        if (finalZ > 0.1) {
+          const scale = (canvas.width * 0.5) / finalZ;
+          const screenX = canvas.width / 2 + rotX * scale;
+          const screenY = canvas.height / 2 - rotY * scale;
+          const size = pack.size * scale;
+
+          renderQueue.push({
+            distance: Math.sqrt(dx * dx + dz * dz),
+            draw: () => {
+              ctx.fillStyle = '#00ff00';
+              ctx.shadowColor = '#00ff00';
+              ctx.shadowBlur = 15;
+              ctx.fillRect(screenX - size / 2, screenY - size * 1.5, size, size * 3);
+              ctx.fillRect(screenX - size * 1.5, screenY - size / 2, size * 3, size);
+              ctx.shadowBlur = 0;
+              
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(screenX - size / 2, screenY - size * 1.5, size, size * 3);
+              ctx.strokeRect(screenX - size * 1.5, screenY - size / 2, size * 3, size);
+            }
+          });
+        }
+      });
+
+      renderQueue.sort((a, b) => b.distance - a.distance);
+      renderQueue.forEach(item => item.draw());
+
+      drawMinimap();
+      drawWeapon();
+
+      if (muzzleFlash && muzzleFlashTimer > 0) {
+        const wobble = Math.sin(viewBob) * 4;
+        const horizontalWobble = Math.cos(viewBob * 0.5) * 6;
+        const baseX = canvas.width - 350 + horizontalWobble;
+        const baseY = canvas.height - 200 + wobble - recoilOffset;
+        
+        ctx.fillStyle = 'rgba(255, 220, 100, 0.9)';
+        ctx.fillRect(baseX - 140, baseY + 10, 35, 20);
+        ctx.fillStyle = 'rgba(255, 200, 80, 0.7)';
+        ctx.fillRect(baseX - 165, baseY + 5, 25, 30);
+        ctx.fillStyle = 'rgba(255, 180, 60, 0.5)';
+        ctx.fillRect(baseX - 180, baseY, 15, 40);
+        muzzleFlashTimer--;
+      } else {
+        muzzleFlash = false;
+      }
+
+      if (hitmarkerTimer > 0) {
+        hitmarkerTimer--;
+        if (hitmarkerTimer === 0) {
+          document.getElementById('hitmarker').style.display = 'none';
+        }
+      }
+
+      if (ammoWarningTimer > 0) {
+        ammoWarningTimer--;
+        if (ammoWarningTimer === 0) {
+          document.getElementById('ammoWarning').style.display = 'none';
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateScore() {
+      document.getElementById('scoreValue').textContent = score;
+    }
+
+    function updateHealth() {
+      const healthValue = document.getElementById('healthValue');
+      const healthFill = document.getElementById('healthFill');
+      healthValue.textContent = health;
+      healthFill.style.width = health + '%';
+      
+      if (health < 30) {
+        healthValue.style.color = defaultConfig.danger_color;
+      } else {
+        healthValue.style.color = defaultConfig.text_color;
+      }
+    }
+
+    function updateAmmo() {
+      document.getElementById('currentAmmo').textContent = ammo;
+      document.getElementById('reserveAmmo').textContent = reserveAmmo;
+    }
+
+    function updateStamina() {
+      const staminaValue = document.getElementById('staminaValue');
+      const staminaFill = document.getElementById('staminaFill');
+      staminaValue.textContent = Math.floor(stamina);
+      staminaFill.style.width = stamina + '%';
+      
+      if (stamina < 30) {
+        staminaValue.style.color = '#ffaa00';
+      } else {
+        staminaValue.style.color = defaultConfig.text_color;
+      }
+    }
+
+    function winGame() {
+      gameRunning = false;
+      document.exitPointerLock();
+      document.getElementById('gameOver').querySelector('h2').textContent = '승리!';
+      document.getElementById('gameOver').querySelector('h2').style.color = defaultConfig.primary_color;
+      document.getElementById('gameOver').style.borderColor = defaultConfig.primary_color;
+      document.getElementById('finalScore').textContent = `최종 점수: ${score}`;
+      document.getElementById('gameOver').style.display = 'block';
+    }
+
+    function endGame() {
+      gameRunning = false;
+      document.exitPointerLock();
+      document.getElementById('gameOver').querySelector('h2').textContent = '패배';
+      document.getElementById('gameOver').querySelector('h2').style.color = defaultConfig.danger_color;
+      document.getElementById('gameOver').style.borderColor = defaultConfig.danger_color;
+      document.getElementById('finalScore').textContent = `최종 점수: ${score}`;
+      document.getElementById('gameOver').style.display = 'block';
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      score = 0;
+      health = 100;
+      ammo = 30;
+      reserveAmmo = 270;
+      stamina = 100;
+      staminaDrained = false;
+      enemies = [];
+      healthPacks = [];
+      gameRunning = true;
+      recoilOffset = 0;
+      viewBob = 0;
+      playerX = 0;
+      playerY = 1.6;
+      playerZ = 0;
+      cameraYaw = 0;
+      cameraPitch = 0;
+      playerVelocityY = 0;
+      isJumping = false;
+      isOnGround = true;
+      document.getElementById('gameOver').style.display = 'none';
+      updateScore();
+      updateHealth();
+      updateAmmo();
+      updateStamina();
+      canvas.requestPointerLock();
+      gameLoop();
+    });
+
+    async function onConfigChange(config) {
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const dangerColor = config.danger_color || defaultConfig.danger_color;
+
+      document.body.style.backgroundColor = backgroundColor;
+      
+      const score = document.getElementById('score');
+      score.style.color = primaryColor;
+      score.style.textShadow = `0 0 20px ${primaryColor}cc, 0 4px 10px rgba(0, 0, 0, 0.8)`;
+
+      const health = document.getElementById('health');
+      health.style.backgroundColor = `${surfaceColor}d9`;
+      health.style.borderLeftColor = dangerColor;
+
+      const stamina = document.getElementById('stamina');
+      stamina.style.backgroundColor = `${surfaceColor}d9`;
+      stamina.style.borderLeftColor = primaryColor;
+
+      const gameOver = document.getElementById('gameOver');
+      gameOver.style.backgroundColor = `${surfaceColor}f2`;
+
+      document.getElementById('title').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('instructions').textContent = config.instructions_text || defaultConfig.instructions_text;
+
+      const crosshairLines = document.querySelectorAll('.crosshair-line');
+      crosshairLines.forEach(line => {
+        line.style.backgroundColor = primaryColor;
+        line.style.boxShadow = `0 0 6px ${primaryColor}ee`;
+      });
+
+      const restartBtn = document.getElementById('restartBtn');
+      restartBtn.style.backgroundColor = primaryColor;
+
+      const healthFill = document.getElementById('healthFill');
+      healthFill.style.background = `linear-gradient(90deg, ${dangerColor} 0%, #ff1744 100%)`;
+
+      const minimap = document.getElementById('minimap');
+      minimap.style.borderColor = primaryColor;
+
+      updateHealth();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.danger_color || defaultConfig.danger_color,
+              set: (value) => {
+                config.danger_color = value;
+                window.elementSdk.setConfig({ danger_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["instructions_text", config.instructions_text || defaultConfig.instructions_text]
+        ])
+      });
+    }
+
+    gameLoop();
+    spawnEnemy();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a7310a0f610fd11',t:'MTc2NDU5NzE0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
